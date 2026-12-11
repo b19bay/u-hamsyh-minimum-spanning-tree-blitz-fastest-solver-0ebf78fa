@@ -1,4 +1,18 @@
 import os
+from _json import make_scanner
+
+
+class _Ctx:
+    parse_float = float
+    parse_int = int
+    parse_constant = float
+    object_hook = None
+    object_pairs_hook = None
+    memo = {}
+    strict = True
+
+
+_scan = make_scanner(_Ctx())
 
 
 def main():
@@ -7,7 +21,8 @@ def main():
     name = os.listdir(inp)[0]
     fd = os.open(inp + '/' + name, os.O_RDONLY)
     data = os.read(fd, 4194304)
-    a = list(map(int, data.split()))
+    a = _scan('[' + data.replace(b' ', b',').replace(b'\n', b',').decode()
+              + '0]', 0)[0]
     n = a[0]
     if n == 1:
         ans = 0
