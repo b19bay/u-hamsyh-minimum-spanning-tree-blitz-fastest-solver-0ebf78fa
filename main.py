@@ -13,6 +13,7 @@ class _Ctx:
 
 
 _scan = make_scanner(_Ctx())
+_T = bytes.maketrans(b' \n', b',,')
 
 
 def main():
@@ -21,23 +22,24 @@ def main():
     name = os.listdir(inp)[0]
     fd = os.open(inp + '/' + name, os.O_RDONLY)
     data = os.read(fd, 4194304)
-    a = _scan('[' + data.replace(b' ', b',').replace(b'\n', b',').decode()
-              + '0]', 0)[0]
+    a = _scan('[' + data.translate(_T).decode() + '0]', 0)[0]
     n = a[0]
     if n == 1:
         ans = 0
     else:
-        edges = [w << 32 | u << 16 | v
-                 for u, v, w in zip(a[2::3], a[3::3], a[4::3])]
-        edges.sort()
+        us = a[2::3]
+        vs = a[3::3]
+        ws = a[4::3]
+        edges = list(range(a[1]))
+        edges.sort(key=ws.__getitem__)
         parent = list(range(n))
         size = [1] * n
         total = 0
         taken = 0
         need = n - 1
-        for e in edges:
-            u = e >> 16 & 65535
-            v = e & 65535
+        for i in edges:
+            u = us[i]
+            v = vs[i]
             ru = u
             while parent[ru] != ru:
                 parent[ru] = parent[parent[ru]]
@@ -51,7 +53,7 @@ def main():
                     ru, rv = rv, ru
                 parent[rv] = ru
                 size[ru] += size[rv]
-                total += e >> 32
+                total += ws[i]
                 taken += 1
                 if taken == need:
                     break
