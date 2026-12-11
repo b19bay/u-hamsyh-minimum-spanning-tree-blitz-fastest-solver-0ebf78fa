@@ -12,14 +12,17 @@ def main():
     if n == 1:
         ans = 0
     else:
-        edges = list(zip(a[4::3], a[2::3], a[3::3]))
+        edges = [w << 32 | u << 16 | v
+                 for u, v, w in zip(a[2::3], a[3::3], a[4::3])]
         edges.sort()
         parent = list(range(n))
         size = [1] * n
         total = 0
         taken = 0
         need = n - 1
-        for w, u, v in edges:
+        for e in edges:
+            u = e >> 16 & 65535
+            v = e & 65535
             ru = u
             while parent[ru] != ru:
                 parent[ru] = parent[parent[ru]]
@@ -33,7 +36,7 @@ def main():
                     ru, rv = rv, ru
                 parent[rv] = ru
                 size[ru] += size[rv]
-                total += w
+                total += e >> 32
                 taken += 1
                 if taken == need:
                     break
