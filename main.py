@@ -40,11 +40,13 @@ def main():
         for i in edges:
             u = us[i]
             v = vs[i]
-            ru = u
+            ru = parent[u]
+            rv = parent[v]
+            if ru == rv:
+                continue
             while parent[ru] != ru:
                 parent[ru] = parent[parent[ru]]
                 ru = parent[ru]
-            rv = v
             while parent[rv] != rv:
                 parent[rv] = parent[parent[rv]]
                 rv = parent[rv]
